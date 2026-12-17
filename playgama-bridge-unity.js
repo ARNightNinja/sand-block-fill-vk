@@ -138,10 +138,10 @@ async function klgStart() {
         bridge.platform.on('audio_state_changed',enabled=>sendMessageToUnity('OnAudioStateChanged',String(enabled)))
         bindSandBlockVK(bridge, window.KlgPlaygama, sendMessageToUnity)
         await klgWaitForViewport()
-        await klgLoadScript('Build/040cf1095a3e900b37b889ed4f7785fc.loader.js')
+        await klgLoadScript('Build/2e02423410543791a1bfdd79e291c799.loader.js')
         await klgWaitForViewport()
         const instance=await createUnityInstance(CANVAS,{
-            dataUrl:'Build/feb9ebf8c88eb95073016d688d1c0807.data.unityweb',frameworkUrl:'Build/9fe5f1a36232ab130929511d6e49df67.framework.js.unityweb',codeUrl:'Build/78781b1256e74719850c60244f691896.wasm.unityweb',
+            dataUrl:'Build/70ae04cae7a2054fe70e13c347511fee.data.unityweb',frameworkUrl:'Build/9fe5f1a36232ab130929511d6e49df67.framework.js.unityweb',codeUrl:'Build/314b0c20b34826215bbb0353834c5a70.wasm.unityweb',
             streamingAssetsUrl:'StreamingAssets',companyName:"DefaultCompany",productName:"SandBlockFill",productVersion:"0.1"
         },onUnityLoadingProgressChanged)
         window.unityInstance=instance;CANVAS.focus();flushMessageQueue()
