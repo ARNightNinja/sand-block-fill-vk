@@ -43,11 +43,16 @@ function bindSandBlockVK(bridge, host, notify) {
     syncPause();
 
     const transfer = createVKSave(sdk);
+    let confirmedWrite = false;
     host.storage = async (id, action, keys, values) => {
         let result;
         try {
             result = await transfer(action, keys, values);
             if (action === 'read') console.info('[SandBlockFill] VK progress loaded');
+            else if (!confirmedWrite) {
+                confirmedWrite = true;
+                console.info('[SandBlockFill] VK progress saved');
+            }
         } catch (error) {
             result = {success: false, error: 'VK storage ' + action + ' failed'};
         }
@@ -79,10 +84,25 @@ function bindSandBlockVK(bridge, host, notify) {
 function createVKSave(sdk) {
     const key = 'SandBlockFill_v1';
     let snapshot;
+    // Retry an early transport rejection once within the existing five-second Unity deadline.
+    // An unanswered request, a malformed record or an uncertain write must never be replayed.
+    async function readRecord() {
+        const get = () => sdk.send('VKWebAppStorageGet', {keys: [key]});
+        const start = Date.now();
+        try {
+            return await get();
+        } catch (error) {
+            if (Date.now() - start > 3500) throw error;
+            await new Promise(resolve => setTimeout(resolve, 350));
+            if (Date.now() - start > 4000) throw error;
+            return get();
+        }
+    }
     return async function transfer(action, keys, values) {
         if (!keys.length || keys.some(k => !/^[A-Za-z0-9_]+$/.test(k))) throw Error('Invalid keys');
         if (action === 'read') {
-            const response = await klgBounded(sdk.send('VKWebAppStorageGet', {keys: [key]}), 'VK read', 4500);
+            snapshot = undefined;
+            const response = await klgBounded(readRecord(), 'VK read', 4500);
             const row = response.keys.find(item => item.key === key);
             if (typeof row?.value !== 'string') throw Error('Incomplete VK read');
             const data = row.value === '' ? {} : JSON.parse(row.value);
